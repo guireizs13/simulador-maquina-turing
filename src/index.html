@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Máquina de Turing — Verificador de Sudoku 4×4</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="maquina-turing.js" defer></script>
+  <script src="interface.js" defer></script>
+</head>
+<body>
+  <div class="pagina">
+    <!-- Cabeçalho Editorial -->
+    <header class="cabecalho">
+      <div class="cabecalho-identidade">
+        <p class="cabecalho-kicker">Linguagens Formais e Autômatos · UNIVASF</p>
+        <h1>Máquina de Turing — Verificador de Sudoku 4×4</h1>
+        <p class="cabecalho-formal mono">
+          M = (Q, Σ, Γ, δ, q0, B, F) · Decisor determinístico em fita semi-infinita
+        </p>
+      </div>
+
+      <div class="cabecalho-preset">
+        <label for="seletor-preset" class="rotulo-campo">Caso de teste</label>
+        <select id="seletor-preset" class="controle-select">
+          <optgroup label="Tabuleiro Sudoku 4×4 (12 blocos · 60 símbolos)">
+            <option value="sudoku-valido">Sudoku válido (aceitação · 301 passos)</option>
+            <option value="sudoku-erro-linha">Erro em linha (rejeição em L1)</option>
+            <option value="sudoku-erro-coluna">Erro em coluna (linhas válidas · rejeição em C1)</option>
+            <option value="sudoku-erro-quadrante">Erro em quadrante (L e C válidas · rejeição em Q1)</option>
+          </optgroup>
+          <optgroup label="Fita direta — Linguagem L = ({#} · P)+">
+            <option value="fita-bloco-valido">Bloco único válido (#3142)</option>
+            <option value="fita-excedente">Dígito excedente (#12341 · rejeição em qc)</option>
+            <option value="fita-delimitador-final">Delimitador final (#1234# · rejeição em qb1)</option>
+            <option value="fita-sem-inicio">Sem delimitador inicial (1234 · rejeição em q0)</option>
+          </optgroup>
+        </select>
+      </div>
+    </header>
+
+    <main>
+      <!-- Faixa Protagonista: Fita e Controles -->
+      <section class="secao-fita" aria-labelledby="titulo-fita">
+        <div class="secao-topo">
+          <h2 id="titulo-fita" class="titulo-secao">Fita da Máquina de Turing</h2>
+          <span id="indicador-bloco" class="indicador-bloco mono">Bloco 1/12 · Linha 1</span>
+        </div>
+
+        <div id="fita-viewport" class="fita-viewport" role="region" aria-label="Fita da Máquina de Turing">
+          <div id="fita-trilha" class="fita-trilha"></div>
+        </div>
+
+        <div class="barra-controles">
+          <div class="grupo-acoes">
+            <button type="button" id="btn-passo" class="btn btn-primario">Passo</button>
+            <button type="button" id="btn-executar" class="btn">Executar</button>
+            <button type="button" id="btn-executar-tudo" class="btn">Executar tudo</button>
+            <button type="button" id="btn-resetar" class="btn">Resetar</button>
+          </div>
+
+          <div class="grupo-velocidade">
+            <label for="seletor-velocidade" class="rotulo-inline">Velocidade</label>
+            <select id="seletor-velocidade" class="controle-select controle-select-compacto">
+              <option value="450">Lenta (450 ms)</option>
+              <option value="160" selected>Média (160 ms)</option>
+              <option value="45">Rápida (45 ms)</option>
+              <option value="12">Muito rápida (12 ms)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="barra-status" class="barra-status status-executando">
+          <span id="status-etiqueta" class="status-etiqueta">Pronta</span>
+          <span id="status-mensagem" class="status-mensagem mono">Máquina inicializada e pronta para execução.</span>
+        </div>
+        <p id="anuncio-sr" class="sr-only" aria-live="polite"></p>
+      </section>
+
+      <!-- Área Principal em Duas Colunas: Entrada e Inspeção -->
+      <div class="grade-trabalho">
+        <!-- Coluna Esquerda: Entrada -->
+        <section class="coluna-entrada" aria-labelledby="titulo-entrada">
+          <div class="secao-topo">
+            <h2 id="titulo-entrada" class="titulo-secao">Entrada</h2>
+            <div class="abas-modo" role="tablist" aria-label="Modo de entrada">
+              <button type="button" id="aba-tabuleiro" class="aba ativa" role="tab" aria-selected="true">
+                Tabuleiro 4×4
+              </button>
+              <button type="button" id="aba-fita" class="aba" role="tab" aria-selected="false">
+                Fita direta
+              </button>
+            </div>
+          </div>
+
+          <!-- Painel: Tabuleiro 4x4 -->
+          <div id="painel-tabuleiro" class="painel-entrada">
+            <div id="grade-sudoku" class="grade-sudoku" role="grid" aria-label="Tabuleiro Sudoku 4 por 4"></div>
+
+            <div class="entrada-rodape">
+              <button type="button" id="btn-carregar-tabuleiro" class="btn btn-primario">
+                Carregar tabuleiro
+              </button>
+              <span id="aviso-tabuleiro" class="aviso-alteracao" hidden>
+                Alteração pendente
+              </span>
+            </div>
+
+            <p class="nota-tecnica">
+              O codificador extrai linhas, colunas e quadrantes na ordem
+              <span class="mono">#L1…#L4#C1…#C4#Q1…#Q4</span> sem validar repetições.
+              Células vazias ou fora de <span class="mono">{1,2,3,4}</span> são codificadas como
+              <span class="mono">?</span> para rejeição pelo motor.
+            </p>
+          </div>
+
+          <!-- Painel: Fita Direta -->
+          <div id="painel-fita" class="painel-entrada" hidden>
+            <label for="input-fita-direta" class="rotulo-campo">
+              Cadeia sobre Σ = {1, 2, 3, 4, #}
+            </label>
+            <input
+              type="text"
+              id="input-fita-direta"
+              class="input-monoespacado mono"
+              value="#3142"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="Ex.: #3142#4321"
+            >
+
+            <div class="entrada-rodape">
+              <button type="button" id="btn-carregar-fita" class="btn btn-primario">
+                Carregar fita
+              </button>
+              <span id="aviso-fita" class="aviso-alteracao" hidden>
+                Alteração pendente
+              </span>
+            </div>
+
+            <p class="nota-tecnica">
+              Neste modo a cadeia é enviada diretamente ao motor da Máquina de Turing,
+              sem passar pelo codificador do tabuleiro 4×4.
+            </p>
+          </div>
+        </section>
+
+        <!-- Coluna Direita: Inspeção do Motor -->
+        <section class="coluna-inspecao" aria-labelledby="titulo-inspecao">
+          <div class="secao-topo">
+            <h2 id="titulo-inspecao" class="titulo-secao">Inspeção do Motor</h2>
+            <span class="meta-discreta mono">12 estados · 70 transições</span>
+          </div>
+
+          <dl class="lista-metricas">
+            <div class="metrica-linha">
+              <dt>Estado atual</dt>
+              <dd id="info-estado" class="mono destaque-terracota">q0</dd>
+            </div>
+            <div class="metrica-linha">
+              <dt>Símbolo sob o cabeçote</dt>
+              <dd id="info-simbolo" class="mono">#</dd>
+            </div>
+            <div class="metrica-linha">
+              <dt>Posição do cabeçote</dt>
+              <dd id="info-cabecote" class="mono">0</dd>
+            </div>
+            <div class="metrica-linha">
+              <dt>Passos executados</dt>
+              <dd id="info-passos" class="mono">0</dd>
+            </div>
+            <div class="metrica-linha">
+              <dt>Última transição aplicada</dt>
+              <dd id="info-transicao" class="mono">—</dd>
+            </div>
+          </dl>
+
+          <div class="bloco-tecnico">
+            <p class="rotulo-campo">Descrição Instantânea (DI)</p>
+            <div id="info-di" class="caixa-mono mono" tabindex="0"></div>
+          </div>
+
+          <div class="bloco-tecnico">
+            <p id="rotulo-cadeia" class="rotulo-campo">Cadeia carregada na fita</p>
+            <div id="info-cadeia" class="caixa-mono caixa-mono-suave mono" tabindex="0"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Tabela de Transições Dinâmica (Recolhível) -->
+      <section class="secao-tabela" aria-label="Tabela formal de transições">
+        <details id="detalhes-tabela">
+          <summary class="resumo-tabela">
+            <span class="resumo-titulo">Tabela de transições δ</span>
+            <span class="resumo-meta mono">10 estados operacionais · 7 símbolos · 70 transições</span>
+          </summary>
+
+          <div class="tabela-conteudo">
+            <div class="tabela-legenda">
+              <span class="legenda-item">
+                <span class="amostra amostra-ultima" aria-hidden="true"></span>
+                Última transição executada
+              </span>
+              <span class="legenda-item">
+                <span class="amostra amostra-proxima" aria-hidden="true"></span>
+                Próxima transição a executar
+              </span>
+            </div>
+
+            <div class="tabela-wrapper">
+              <table id="tabela-transicao" class="tabela-delta mono">
+                <thead>
+                  <tr>
+                    <th scope="col">δ</th>
+                    <th scope="col">1</th>
+                    <th scope="col">2</th>
+                    <th scope="col">3</th>
+                    <th scope="col">4</th>
+                    <th scope="col">#</th>
+                    <th scope="col">X</th>
+                    <th scope="col">B</th>
+                  </tr>
+                </thead>
+                <tbody id="tabela-transicao-corpo"></tbody>
+              </table>
+            </div>
+
+            <p class="nota-tecnica">
+              Estados de parada <span class="mono">qa</span> (aceitação) e <span class="mono">qr</span> (rejeição)
+              não possuem transições de saída. Tabela gerada diretamente a partir de
+              <span class="mono">TABELA_TRANSICAO</span> em <span class="mono">maquina-turing.js</span>.
+            </p>
+          </div>
+        </details>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
+

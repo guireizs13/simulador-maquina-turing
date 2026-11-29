@@ -1,0 +1,809 @@
+/* ==========================================================================
+   Identidade Visual — Simulador Acadêmico de Máquina de Turing (Sudoku 4x4)
+   Paleta restrita: off-white, papel claro, grafite e terracota
+   ========================================================================== */
+
+:root {
+  --bg-pagina: #F5F4F0;
+  --bg-superficie: #FCFBF9;
+  --bg-sutil: #ECEAE3;
+  --texto-principal: #1F2322;
+  --texto-secundario: #5C6260;
+  --borda: #D8D5CC;
+  --borda-forte: #8A867C;
+
+  --destaque: #A64B2A;
+  --destaque-suave: #F6ECE7;
+  --destaque-borda: #D6A896;
+
+  --aceita-texto: #2E5A44;
+  --aceita-fundo: #EAF1ED;
+  --aceita-borda: #BFD4C8;
+
+  --rejeita-texto: #8A2E2E;
+  --rejeita-fundo: #F6EBEB;
+  --rejeita-borda: #DFC0C0;
+
+  --fonte-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --fonte-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-pagina);
+  color: var(--texto-principal);
+  font-family: var(--fonte-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono {
+  font-family: var(--fonte-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Layout Editorial
+   ========================================================================== */
+
+.pagina {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+}
+
+/* Cabeçalho */
+
+.cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--borda);
+}
+
+.cabecalho-kicker {
+  margin: 0 0 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-secundario);
+}
+
+.cabecalho h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.cabecalho-formal {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  color: var(--texto-secundario);
+}
+
+.cabecalho-preset {
+  min-width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* Títulos e Rótulos */
+
+.secao-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.titulo-secao {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--texto-secundario);
+}
+
+.rotulo-campo {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--texto-secundario);
+}
+
+.rotulo-inline {
+  font-size: 0.8rem;
+  color: var(--texto-secundario);
+}
+
+.meta-discreta {
+  font-size: 0.75rem;
+  color: var(--texto-secundario);
+}
+
+/* Faixa da Fita (Protagonista)
+   ========================================================================== */
+
+.secao-fita {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--borda);
+}
+
+.indicador-bloco {
+  font-size: 0.8rem;
+  color: var(--destaque);
+  font-weight: 600;
+}
+
+.fita-viewport {
+  background-color: var(--bg-superficie);
+  border: 1px solid var(--borda);
+  border-radius: 2px;
+  padding: 12px 14px 14px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--borda-forte) var(--bg-superficie);
+}
+
+.fita-trilha {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 100%;
+}
+
+.fita-celula {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 36px;
+  flex: 0 0 36px;
+}
+
+.fita-marcador {
+  height: 15px;
+  line-height: 15px;
+  font-size: 0.68rem;
+  color: var(--destaque);
+  visibility: hidden;
+  user-select: none;
+}
+
+.fita-celula.ativa .fita-marcador {
+  visibility: visible;
+}
+
+.fita-box {
+  width: 36px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--borda);
+  border-radius: 2px;
+  background-color: var(--bg-superficie);
+  font-family: var(--fonte-mono);
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: var(--texto-principal);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.fita-celula.delimitador .fita-box {
+  background-color: var(--bg-sutil);
+  color: var(--texto-secundario);
+  font-weight: 600;
+}
+
+.fita-celula.marcado .fita-box {
+  color: var(--texto-secundario);
+  background-color: #F4F2EC;
+}
+
+.fita-celula.branco .fita-box {
+  color: var(--borda-forte);
+  border-style: dashed;
+}
+
+.fita-celula.ativa .fita-box {
+  border: 2px solid var(--destaque);
+  background-color: var(--destaque-suave);
+  color: var(--destaque);
+  font-weight: 700;
+}
+
+.fita-indice {
+  margin-top: 4px;
+  font-family: var(--fonte-mono);
+  font-size: 0.66rem;
+  color: var(--texto-secundario);
+  user-select: none;
+}
+
+.fita-celula.ativa .fita-indice {
+  color: var(--destaque);
+  font-weight: 600;
+}
+
+/* Barra de Controles e Botões */
+
+.barra-controles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.grupo-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.grupo-velocidade {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn {
+  appearance: none;
+  padding: 7px 14px;
+  border: 1px solid var(--borda-forte);
+  border-radius: 2px;
+  background-color: var(--bg-superficie);
+  color: var(--texto-principal);
+  font-family: var(--fonte-sans);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.btn:hover:not(:disabled) {
+  background-color: var(--bg-sutil);
+  border-color: var(--texto-principal);
+}
+
+.btn:focus-visible,
+.controle-select:focus-visible,
+.input-monoespacado:focus-visible,
+.celula-sudoku:focus-visible,
+.aba:focus-visible,
+.resumo-tabela:focus-visible {
+  outline: 2px solid var(--destaque);
+  outline-offset: 1px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primario {
+  background-color: var(--destaque);
+  border-color: var(--destaque);
+  color: #FCFBF9;
+}
+
+.btn-primario:hover:not(:disabled) {
+  background-color: #8F3E21;
+  border-color: #8F3E21;
+}
+
+.controle-select {
+  padding: 7px 10px;
+  border: 1px solid var(--borda-forte);
+  border-radius: 2px;
+  background-color: var(--bg-superficie);
+  color: var(--texto-principal);
+  font-family: var(--fonte-sans);
+  font-size: 0.84rem;
+}
+
+.controle-select-compacto {
+  padding: 6px 8px;
+  font-size: 0.82rem;
+}
+
+/* Barra de Status */
+
+.barra-status {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 2px;
+  background-color: var(--bg-superficie);
+  font-size: 0.84rem;
+}
+
+.status-etiqueta {
+  flex: 0 0 auto;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 2px;
+  border: 1px solid var(--borda);
+  background-color: var(--bg-sutil);
+  color: var(--texto-principal);
+}
+
+.status-mensagem {
+  font-size: 0.82rem;
+  color: var(--texto-principal);
+  word-break: break-word;
+}
+
+.barra-status.status-aceita {
+  background-color: var(--aceita-fundo);
+  border-color: var(--aceita-borda);
+  color: var(--aceita-texto);
+}
+
+.barra-status.status-aceita .status-etiqueta {
+  background-color: var(--aceita-texto);
+  border-color: var(--aceita-texto);
+  color: #FCFBF9;
+}
+
+.barra-status.status-aceita .status-mensagem {
+  color: var(--aceita-texto);
+}
+
+.barra-status.status-rejeitada {
+  background-color: var(--rejeita-fundo);
+  border-color: var(--rejeita-borda);
+  color: var(--rejeita-texto);
+}
+
+.barra-status.status-rejeitada .status-etiqueta {
+  background-color: var(--rejeita-texto);
+  border-color: var(--rejeita-texto);
+  color: #FCFBF9;
+}
+
+.barra-status.status-rejeitada .status-mensagem {
+  color: var(--rejeita-texto);
+}
+
+/* Área de Trabalho (2 Colunas)
+   ========================================================================== */
+
+.grade-trabalho {
+  display: grid;
+  grid-template-columns: minmax(290px, 0.92fr) minmax(320px, 1.08fr);
+  gap: 36px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--borda);
+}
+
+.coluna-entrada {
+  padding-right: 36px;
+  border-right: 1px solid var(--borda);
+}
+
+/* Abas de Entrada */
+
+.abas-modo {
+  display: inline-flex;
+  border: 1px solid var(--borda);
+  border-radius: 2px;
+  background-color: var(--bg-superficie);
+}
+
+.aba {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 5px 11px;
+  font-family: var(--fonte-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--texto-secundario);
+  cursor: pointer;
+}
+
+.aba + .aba {
+  border-left: 1px solid var(--borda);
+}
+
+.aba.ativa {
+  background-color: var(--texto-principal);
+  color: var(--bg-superficie);
+}
+
+/* Tabuleiro Sudoku 4x4 */
+
+.grade-sudoku {
+  display: grid;
+  grid-template-columns: repeat(4, 56px);
+  grid-template-rows: repeat(4, 56px);
+  width: fit-content;
+  border: 2px solid var(--texto-principal);
+  background-color: var(--bg-superficie);
+}
+
+.celula-sudoku {
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-right: 1px solid var(--borda);
+  border-bottom: 1px solid var(--borda);
+  background-color: var(--bg-superficie);
+  color: var(--texto-principal);
+  font-family: var(--fonte-mono);
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-align: center;
+  padding: 0;
+  border-radius: 0;
+  transition: background-color 120ms ease;
+}
+
+.celula-sudoku.borda-quadrante-direita {
+  border-right: 2px solid var(--texto-principal);
+}
+
+.celula-sudoku.borda-quadrante-inferior {
+  border-bottom: 2px solid var(--texto-principal);
+}
+
+.celula-sudoku.sem-borda-direita {
+  border-right: 0;
+}
+
+.celula-sudoku.sem-borda-inferior {
+  border-bottom: 0;
+}
+
+.celula-sudoku.bloco-em-analise {
+  background-color: var(--destaque-suave);
+  color: var(--destaque);
+}
+
+.celula-sudoku.bloco-aceito {
+  background-color: var(--aceita-fundo);
+  color: var(--aceita-texto);
+}
+
+.celula-sudoku.bloco-rejeitado {
+  background-color: var(--rejeita-fundo);
+  color: var(--rejeita-texto);
+}
+
+.input-monoespacado {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--borda-forte);
+  border-radius: 2px;
+  background-color: var(--bg-superficie);
+  color: var(--texto-principal);
+  font-size: 0.92rem;
+}
+
+.entrada-rodape {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.aviso-alteracao {
+  font-size: 0.78rem;
+  color: var(--destaque);
+  font-weight: 500;
+}
+
+.nota-tecnica {
+  margin: 14px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--texto-secundario);
+}
+
+/* Coluna de Inspeção do Motor */
+
+.lista-metricas {
+  margin: 0;
+  border-top: 1px solid var(--borda);
+}
+
+.metrica-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--borda);
+}
+
+.metrica-linha dt {
+  font-size: 0.84rem;
+  color: var(--texto-secundario);
+}
+
+.metrica-linha dd {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--texto-principal);
+  text-align: right;
+}
+
+.destaque-terracota {
+  color: var(--destaque) !important;
+}
+
+.bloco-tecnico {
+  margin-top: 16px;
+}
+
+.caixa-mono {
+  padding: 9px 11px;
+  border: 1px solid var(--borda);
+  border-radius: 2px;
+  background-color: var(--bg-superficie);
+  font-size: 0.82rem;
+  white-space: nowrap;
+  overflow-x: auto;
+  color: var(--texto-principal);
+}
+
+.caixa-mono-suave {
+  color: var(--texto-secundario);
+}
+
+.di-estado {
+  color: var(--destaque);
+  font-weight: 700;
+}
+
+/* Tabela de Transições Dinâmica
+   ========================================================================== */
+
+.secao-tabela {
+  padding-top: 18px;
+}
+
+.resumo-tabela {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.resumo-tabela::-webkit-details-marker {
+  display: none;
+}
+
+.resumo-titulo {
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--texto-principal);
+}
+
+.resumo-titulo::before {
+  content: "▸ ";
+  color: var(--destaque);
+}
+
+details[open] .resumo-titulo::before {
+  content: "▾ ";
+}
+
+.resumo-meta {
+  font-size: 0.76rem;
+  color: var(--texto-secundario);
+}
+
+.tabela-conteudo {
+  padding-top: 10px;
+}
+
+.tabela-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 10px;
+  font-size: 0.78rem;
+  color: var(--texto-secundario);
+}
+
+.legenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.amostra {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+}
+
+.amostra-ultima {
+  background-color: var(--destaque-suave);
+  border: 1px solid var(--destaque);
+}
+
+.amostra-proxima {
+  background-color: var(--bg-sutil);
+  border: 1px dashed var(--texto-principal);
+}
+
+.tabela-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--borda);
+  border-radius: 2px;
+  background-color: var(--bg-superficie);
+}
+
+.tabela-delta {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.tabela-delta th,
+.tabela-delta td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--borda);
+  border-right: 1px solid var(--borda);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.tabela-delta th:last-child,
+.tabela-delta td:last-child {
+  border-right: 0;
+}
+
+.tabela-delta tbody tr:last-child th,
+.tabela-delta tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tabela-delta thead th {
+  background-color: var(--bg-sutil);
+  color: var(--texto-principal);
+  font-weight: 600;
+}
+
+.tabela-delta tbody th {
+  background-color: #F8F7F3;
+  color: var(--texto-principal);
+  font-weight: 600;
+  text-align: left;
+  padding-left: 12px;
+}
+
+.tabela-delta td {
+  color: var(--texto-secundario);
+}
+
+.tabela-delta td.celula-rejeicao {
+  color: #8A867C;
+}
+
+.tabela-delta td.transicao-proxima {
+  background-color: var(--bg-sutil);
+  color: var(--texto-principal);
+  outline: 1px dashed var(--texto-principal);
+  outline-offset: -2px;
+  font-weight: 600;
+}
+
+.tabela-delta td.transicao-ultima {
+  background-color: var(--destaque-suave);
+  color: var(--destaque);
+  outline: 1px solid var(--destaque);
+  outline-offset: -1px;
+  font-weight: 700;
+}
+
+.tabela-delta td.transicao-ultima.transicao-proxima {
+  background-color: var(--destaque-suave);
+  color: var(--destaque);
+  outline: 2px solid var(--destaque);
+  outline-offset: -2px;
+}
+
+/* Responsividade
+   ========================================================================== */
+
+@media (max-width: 840px) {
+  .pagina {
+    padding: 20px 16px 36px;
+  }
+
+  .cabecalho {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .cabecalho-preset {
+    min-width: 0;
+  }
+
+  .grade-trabalho {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .coluna-entrada {
+    padding-right: 0;
+    padding-bottom: 24px;
+    border-right: 0;
+    border-bottom: 1px solid var(--borda);
+  }
+
+  .resumo-tabela {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 480px) {
+  .grade-sudoku {
+    grid-template-columns: repeat(4, 50px);
+    grid-template-rows: repeat(4, 50px);
+  }
+
+  .celula-sudoku {
+    width: 50px;
+    height: 50px;
+    font-size: 1.1rem;
+  }
+
+  .barra-status {
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+
