@@ -1,21 +1,8 @@
-/**
- * Camada de Interface e Codificação — Simulador de Máquina de Turing (Sudoku 4×4)
- *
- * Responsabilidades:
- * - Codificar o tabuleiro 4×4 em 12 blocos (#L1..#L4#C1..#C4#Q1..#Q4) sem validar o Sudoku.
- * - Enviar comandos e entradas para o motor independente (MaquinaTuring em maquina-turing.js).
- * - Renderizar o estado devolvido pelo motor: fita, cabeçote, métricas, DI e tabela δ.
- */
-
 (() => {
   "use strict";
 
   const SIMBOLOS_TABELA = ["1", "2", "3", "4", "#", "X", "B"];
 
-  /**
-   * Mapeamento único dos 12 blocos do tabuleiro 4×4.
-   * Utilizado tanto para a codificação linear quanto para o destaque visual.
-   */
   const BLOCOS_SUDOKU = [
     { nome: "Linha 1",     celulas: [[0, 0], [0, 1], [0, 2], [0, 3]] },
     { nome: "Linha 2",     celulas: [[1, 0], [1, 1], [1, 2], [1, 3]] },
@@ -85,18 +72,16 @@
       cadeia: "1234"
     }
   };
-
-  // Estado da interface (não contém regras da Máquina de Turing)
+  
   const mt = new MaquinaTuring();
   let modoAtual = "tabuleiro";
   let modoEntradaCarregada = "tabuleiro";
   let ultimaCadeiaCarregada = "";
   let temporizador = null;
-  let blocoAtual = 0; // 0..11 no modo tabuleiro, null no modo fita direta
+  let blocoAtual = 0; 
   const celulasTabuleiro = [];
   const celulasTabelaDelta = {};
 
-  // Referências DOM
   const elPreset = document.getElementById("seletor-preset");
   const elIndicadorBloco = document.getElementById("indicador-bloco");
   const elFitaViewport = document.getElementById("fita-viewport");
@@ -229,11 +214,7 @@
       return "#" + simbolos.join("");
     }).join("");
   }
-
-  /* ------------------------------------------------------------------------
-     Controle de Execução e Comunicação com o Motor
-     ------------------------------------------------------------------------ */
-
+  
   function pararExecucaoAutomatica() {
     if (temporizador !== null) {
       clearInterval(temporizador);
@@ -295,9 +276,7 @@
       blocoAtual = null;
       return;
     }
-
-    // Em uma fita de 12 blocos de 4 células (#dddd), cada bloco concluído fica como #XXXX.
-    // O primeiro bloco que não está completamente marcado corresponde ao bloco rejeitado.
+    
     for (let b = 0; b < BLOCOS_SUDOKU.length; b++) {
       const inicio = b * 5 + 1;
       let todosMarcados = true;
@@ -358,11 +337,7 @@
     carregarEntrada(ultimaCadeiaCarregada, modoEntradaCarregada);
     anunciarStatus("Simulação reiniciada.");
   }
-
-  /* ------------------------------------------------------------------------
-     Renderização
-     ------------------------------------------------------------------------ */
-
+  
   function renderizar(estado) {
     renderizarFita(estado);
     renderizarIndicadorBloco(estado);
@@ -406,7 +381,6 @@
 
     elFitaTrilha.appendChild(fragmento);
 
-    // Mantém o cabeçote centralizado apenas na rolagem horizontal da fita
     const celulaAtiva = elFitaTrilha.children[estado.cabecote];
     if (celulaAtiva) {
       const alvo =
@@ -469,7 +443,6 @@
       elInfoTransicao.textContent = "—";
     }
 
-    // Renderiza Descrição Instantânea destacando [estado] sem usar innerHTML com entrada bruta
     elInfoDi.innerHTML = "";
     const esquerda = estado.fita.slice(0, estado.cabecote).join("");
     const direita = estado.fita.slice(estado.cabecote).join("");
@@ -548,10 +521,6 @@
     btnExecutar.textContent = rodando ? "Pausar" : "Executar";
   }
 
-  /* ------------------------------------------------------------------------
-     Alternância de Abas e Presets
-     ------------------------------------------------------------------------ */
-
   function definirModoEntrada(modo) {
     modoAtual = modo;
     const isTabuleiro = modo === "tabuleiro";
@@ -580,10 +549,6 @@
       carregarEntrada(preset.cadeia, "fita");
     }
   }
-
-  /* ------------------------------------------------------------------------
-     Eventos e Inicialização
-     ------------------------------------------------------------------------ */
 
   function registrarEventos() {
     btnPasso.addEventListener("click", executarPasso);
@@ -635,4 +600,3 @@
 
   inicializar();
 })();
-
