@@ -1,6 +1,6 @@
 # Máquina de Turing — Verificador de Sudoku 4×4
 
-<a href="">
+<a href="https://guireizs13.github.io/simulador-maquina-turing/" target="_blank" rel="noopener noreferrer">
   <img src="https://img.shields.io/badge/%E2%96%B6%20ACESSAR%20ONLINE-0D1117?style=for-the-badge&labelColor=2563EB" alt="Acessar online" />
 </a>
 
