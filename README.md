@@ -1,7 +1,7 @@
 # Máquina de Turing — Verificador de Sudoku 4×4
 
 <a href="">
-  <img src="https://img.shields.io/badge/%E2%96%B6%20JOGAR%20ONLINE-0D1117?style=for-the-badge&labelColor=2563EB" alt="Acessar online" />
+  <img src="https://img.shields.io/badge/%E2%96%B6%20ACESSAR%20ONLINE-0D1117?style=for-the-badge&labelColor=2563EB" alt="Acessar online" />
 </a>
 
 Projeto avaliativo desenvolvido para a disciplina de **Linguagens Formais e Autômatos**, do curso de Ciência da Computação da Universidade Federal do Vale do São Francisco (UNIVASF).
