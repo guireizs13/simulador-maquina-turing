@@ -1,5 +1,9 @@
 # Máquina de Turing — Verificador de Sudoku 4×4
 
+<a href="">
+  <img src="https://img.shields.io/badge/%E2%96%B6%20JOGAR%20ONLINE-0D1117?style=for-the-badge&labelColor=2563EB" alt="Jogar online" />
+</a>
+
 Projeto avaliativo desenvolvido para a disciplina de **Linguagens Formais e Autômatos**, do curso de Ciência da Computação da Universidade Federal do Vale do São Francisco (UNIVASF).
 
 O objetivo é demonstrar o funcionamento de uma Máquina de Turing (MT) determinística por meio de uma implementação computacional com simulação visual passo a passo.
